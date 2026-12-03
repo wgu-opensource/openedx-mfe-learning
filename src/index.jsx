@@ -110,6 +110,13 @@ subscribe(APP_INIT_ERROR, (error) => {
 });
 
 initialize({
+  // Gate the whole courseware experience behind a valid session. If the learner
+  // isn't authenticated (no JWT) or their session has lapsed and can't be
+  // refreshed, frontend-platform redirects them to LOGIN_URL with a `next` back
+  // to the course. For WGU that login hop triggers the PingFed SSO handoff and
+  // returns them here authenticated — instead of dropping them on the generic
+  // "unexpected error / Try Again" page that only ever reloads the same failure.
+  requireAuthenticatedUser: true,
   handlers: {
     config: () => {
       mergeConfig(
